@@ -215,7 +215,7 @@ res_ids <- joined_df %>%
 res_success <- res_ids %>%
   filter(PITnum %in% successful_ids)
 
-# Create a table of plot assignments
+
 plot_check <- res_success %>%
   mutate(
     PITnum = as.character(PITnum),
@@ -230,7 +230,7 @@ plot_check <- res_success %>%
   )
 
 
-# Add individuals without plot assignments
+
 plot_check <- data.frame(PITnum = successful_kdes) %>%
   left_join(plot_check, by = "PITnum") %>%
   mutate(
@@ -238,7 +238,7 @@ plot_check <- data.frame(PITnum = successful_kdes) %>%
     plots = ifelse(is.na(plots), "No plot assignment", plots)
   )
 
-# Classify individuals
+
 plot_check <- plot_check %>%
   mutate(
     status = case_when(
@@ -249,7 +249,7 @@ plot_check <- plot_check %>%
     )
   )
 
-# Count individuals in each category
+
 table(plot_check$status)
 
 plot_check <- plot_check %>%
@@ -264,7 +264,7 @@ plot_check <- plot_check %>%
 plot_check <- plot_check %>%
   filter(!is.na(SpeciesID))
 
-# Select individuals with a valid KDE and matching LiDAR plot
+
 ready_ids <- plot_check %>%
   filter(status == "Ready to process") %>%
   pull(PITnum) %>%
@@ -272,7 +272,7 @@ ready_ids <- plot_check %>%
 
 length(ready_ids)  # Should be 192
 
-# Create result and error lists
+
 kde_results_march <- list()
 kde_errors_march <- list()
 
@@ -288,7 +288,7 @@ get_kde50 <- function(ud) {
   return(ud50_sf)
 }
 
-# Loop through ready individuals
+
 for (pit in ready_ids) {
   
   message("\nProcessing individual: ", pit)
@@ -351,27 +351,27 @@ length(kde_results_march)
 
 length(kde_errors_march)
 
-# Individuals that were successfully processed
+
 names(kde_results_march)
 
-# Individuals that encountered errors
+
 kde_errors_march
 
 pit <- names(kde_results_march)[1]
 
-# Canopy cover
+
 kde_results_march[[pit]]$lidar$canopycover
 
-# Roughness
+
 kde_results_march[[pit]]$lidar$roughness
 
-# Layering
+
 kde_results_march[[pit]]$lidar$layering
 
-# Filling
+
 kde_results[[pit]]$lidar$filling
 
-# Filling2
+
 kde_results_march[[pit]]$lidar$filling2
 
 lidar_counts <- do.call(rbind, lapply(names(kde_results), function(pit) {

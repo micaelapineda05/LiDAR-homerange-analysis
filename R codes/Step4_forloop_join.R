@@ -282,10 +282,10 @@ plot_id <- res_success %>%
   pull(plot_id_clean) %>%
   unique()
 
-# Extract canopy layer in UTM
+
 canopy <- lidar_corrected_wgs84[[as.character(plot_id)]]$canopycover
 
-# Check CRS
+
 st_crs(canopy)
 
 ud <- res[[as.character(pit)]]
@@ -320,7 +320,6 @@ ud50_wgs84 <- st_transform(ud50_sf, 4326)
 st_crs(ud50_wgs84)
 st_bbox(ud50_wgs84)
 
-# Previously successful individual
 ud_working <- res[["900200000718873"]]
 
 ud95_working <- SpatialPolygonsDataFrame.UD(
@@ -343,13 +342,11 @@ canopy_kde50 <- st_filter(
   ud50_wgs84
 )
 
-# Canopy layer
 canopy_utm <- st_transform(canopy, 25832)
 
-# Individual KDE
+
 ud50_utm <- st_transform(ud50_sf, 25832)
 
-# Extract canopy points within KDE
 canopy_kde50 <- st_filter(
   canopy_utm,
   ud50_utm
@@ -359,10 +356,9 @@ canopy_kde50 <- st_filter(
 #Visualize data
 ##-----------------
 
-# Close any open graphics devices
+
 graphics.off()
 
-# Recreate the plot
 p <- ggplot() +
   geom_sf(data = canopy_utm, color = "grey70", size = 0.5) +
   geom_sf(data = ud50_utm, fill = "red", color = "darkred",
@@ -458,10 +454,10 @@ for (pit in names(res)) {
 ##That didn't work, determining the error
 #####------------------------
 
-# What are the actual plot names in your LiDAR list?
+
 names(lidar_corrected_wgs84)
 
-# Check the plot assignments for the individuals being skipped
+
 res_success %>%
   filter(PITnum %in% c(
     "900200000718590",
@@ -479,7 +475,7 @@ successful_kdes <- names(res)[
   })
 ]
 
-# Create a table of plot assignments
+
 plot_check <- res_success %>%
   mutate(
     PITnum = as.character(PITnum),
@@ -493,7 +489,7 @@ plot_check <- res_success %>%
     .groups = "drop"
   )
 
-# Add individuals without plot assignments
+
 plot_check <- data.frame(PITnum = successful_kdes) %>%
   left_join(plot_check, by = "PITnum") %>%
   mutate(
@@ -501,7 +497,6 @@ plot_check <- data.frame(PITnum = successful_kdes) %>%
     plots = ifelse(is.na(plots), "No plot assignment", plots)
   )
 
-# Classify individuals
 plot_check <- plot_check %>%
   mutate(
     status = case_when(
@@ -537,11 +532,11 @@ plot_check <- plot_check %>%
     by = "PITnum"
   )
 
-## Remove duplicated rows
+
 plot_check <- plot_check %>%
   filter(!is.na(SpeciesID))
 
-# Select individuals with a valid KDE and matching LiDAR plot
+
 ready_ids <- plot_check %>%
   filter(status == "Ready to process") %>%
   pull(PITnum) %>%
@@ -549,11 +544,11 @@ ready_ids <- plot_check %>%
 
 length(ready_ids)  # Should be 192
 
-# Create result and error lists
+
 kde_results <- list()
 kde_errors <- list()
 
-# Loop through ready individuals
+
 for (pit in ready_ids) {
   
   message("\nProcessing individual: ", pit)
@@ -616,27 +611,27 @@ length(kde_results)
 
 length(kde_errors)
 
-# Individuals that were successfully processed
+
 names(kde_results)
 
-# Individuals that encountered errors
+
 kde_errors
 
 pit <- names(kde_results)[1]
 
-# Canopy cover
+
 kde_results[[pit]]$lidar$canopycover
 
-# Roughness
+
 kde_results[[pit]]$lidar$roughness
 
-# Layering
+
 kde_results[[pit]]$lidar$layering
 
-# Filling
+
 kde_results[[pit]]$lidar$filling
 
-# Filling2
+
 kde_results[[pit]]$lidar$filling2
 
 lidar_counts <- do.call(rbind, lapply(names(kde_results), function(pit) {

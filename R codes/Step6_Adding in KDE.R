@@ -1,7 +1,8 @@
 library(terra)
 library(ggplot2)
 library(sf)
-
+library(lubridate)
+library(plyr)
 ##--------------------------------
 #Lets try with one first
 ##--------------------------------
@@ -22,43 +23,42 @@ kde50_est <- st_as_sf(kde50[est_index, ])
 ####------------------------
 kde50_est <- st_transform(kde50_est, 25832)
 
-# Get the original ctmm UD object
+
 ud_object <- res[[pit]]
 
-# Convert ctmm UD to RasterLayer
+
 ud_raster <- raster::raster(ud_object)
 
-# Convert RasterLayer to terra SpatRaster
+
 ud_terra <- terra::rast(ud_raster)
 
-# Project to UTM (EPSG:25832)
+
 ud_utm <- terra::project(
   ud_terra,
   "EPSG:25832",
   method = "bilinear"
 )
 
-#Convert ctmm UD to RasterLayer
+
 ud_raster <- raster::raster(ud_object)
 
-# Convert RasterLayer to terra SpatRaster
 ud_terra <- terra::rast(ud_raster)
 
-# Project to UTM (EPSG:25832)
+)
 ud_utm <- terra::project(
   ud_terra,
   "EPSG:25832",
   method = "bilinear"
 )
 
-# Convert raster cells to points, retaining density values
+
 ud_points <- terra::as.points(
   ud_utm,
   values = TRUE,
   na.rm = TRUE
 )
 
-# Convert to sf
+
 ud_points_sf <- st_as_sf(ud_points)
 
 
@@ -103,10 +103,10 @@ lapply(
     )
   }
 )
-# Convert the 50% KDE polygon to a terra vector
+
 kde50_vect <- terra::vect(kde50_est)
 
-# Make sure both objects have the same CRS
+
 if (!terra::same.crs(ud_utm, kde50_vect)) {
   kde50_vect <- terra::project(
     kde50_vect,
@@ -114,7 +114,7 @@ if (!terra::same.crs(ud_utm, kde50_vect)) {
   )
 }
 
-# Crop and mask the UD raster
+
 ud_50 <- terra::crop(ud_utm, kde50_vect)
 ud_50 <- terra::mask(ud_50, kde50_vect)
 
@@ -141,5 +141,90 @@ ggplot() +
   scale_fill_viridis_c(name = "UD density") +
   coord_sf(crs = st_crs(kde50_est)) +
   theme_minimal()
+
+###-----------------------------
+### Something doesn't make sense about the values of the UD Density
+###-----------------------------
+
+
+global(ud_terra, range, na.rm = TRUE)
+
+
+global(ud_utm, range, na.rm = TRUE)
+
+
+summary(values(ud_terra))
+
+
+summary(values(ud_utm))
+
+plot(
+  ud_terra,
+  main = "Original ctmm UD"
+)
+
+plot(
+  ud_utm,
+  main = "Projected ctmm UD"
+)
+
+
+ud_object
+
+
+str(ud_object)
+
+
+slotNames(ud_object)
+
+
+ud_raster
+
+plot(
+  ud_raster,
+  main = "Raster converted from ctmm UD"
+)
+
+
+names(ud_object@.Data)
+
+
+dim(ud_object@.Data[[9]])
+dim(ud_object@.Data[[10]])
+
+
+str(ud_object@.Data[[12]])
+
+
+range(ud_object@.Data[[9]], na.rm = TRUE)
+range(ud_object@.Data[[10]], na.rm = TRUE)
+
+##----------------------
+##used vaules from the wrong matrix
+##---------------------
+
+
+ud_raster <- raster::raster(
+  ud_object,
+  DF = "PDF"
+)
+
+
+ud_terra <- terra::rast(ud_raster)
+
+
+terra::global(ud_terra, "range", na.rm = TRUE)
+summary(terra::values(ud_terra))
+
+plot(
+  ud_terra,
+  main = "ctmm utilization distribution (PDF)"
+)
+
+ud_utm <- terra::project(
+  ud_terra,
+  "EPSG:25832",
+  method = "bilinear"
+)
 
 

@@ -6,10 +6,12 @@ library(tidyverse)
 load("creating_mcps.RData")
 ##Or use step_1.RData, you just need joined_df
 
+##Transformed UTMs to lat/lon
 xy <- joined_df$geometry |> st_transform(4326) |> st_coordinates()
 names(joined_df)
 joined_df$Check
 
+#prep data for UD estimate
 ctmm_dat <- data.frame(
   individual.local.identifier = joined_df$PITnum, 
   timestamp = ymd_hm(paste0(as.character(joined_df$Date), " ", 
@@ -21,7 +23,7 @@ ctmm_dat <- data.frame(
 dat <- split(ctmm_dat, ctmm_dat$individual.local.identifier)
 sapply(dat, nrow)
 
-
+#Run estimate for all indivudlas
 res <- lapply(dat, function(x) 
   try({
     x <- as.telemetry(x)
@@ -48,6 +50,10 @@ dat.ok <- dat[which(!sapply(areas, is, "try-error"))]
 sapply(dat.ok, nrow) |> table() # they all had at least 3 data points
 
 sapply(dat.ok, function(x) length(unique(x$lon))) |> table() # with at least 3 distinct data points
+
+#Keeping only the individuals that worked
+res.ok <- res[names(dat.ok)]
+
 ####----------------------------------
 ####Testing to plot just one
 ####---------------------------------------
