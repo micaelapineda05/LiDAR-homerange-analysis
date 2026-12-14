@@ -64,7 +64,7 @@ one_ud <- function(rows, tmpl) {
   d <- ctmm_dat[rows, ]
   d$lon <- ll[, 1]
   d$lat <- ll[, 2]
-  
+  ##create telem object
   x <- as.telemetry(d)
   uere(x) <- 1
   FIT <- ctmm.select(x, ctmm.guess(x, CTMM = ctmm(error = TRUE), interactive = FALSE))
@@ -188,14 +188,14 @@ run_ind_exact <- function(id, n_rep = 100) {
   rows <- ind_rows[[id]]
   tm   <- tmpl_for(rows)
   t0   <- Sys.time()
-  
+  ##For fails so code will keep running if one indiv fails
   res <- tryCatch({
     runs <- lapply(seq_len(n_rep), function(i)
       tryCatch(suppressMessages(one_ud_exact(rows, tm)), error = function(e) e))
     ok <- !sapply(runs, inherits, "error")
     if (!any(ok)) stop("all runs failed: ", conditionMessage(runs[[1]]))
     total <- Reduce(`+`, runs[ok])
-    
+    ##out list to save
     out <- list(id = id, n_events = length(rows), n_ok = sum(ok), n_rep = n_rep,
                 minutes = as.numeric(difftime(Sys.time(), t0, units = "mins")),
                 sum_ud = wrap(total),
