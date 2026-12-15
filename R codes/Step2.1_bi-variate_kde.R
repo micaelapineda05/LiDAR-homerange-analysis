@@ -260,11 +260,11 @@ plot(ud1)
 global(ud1, "sum")   
 
 ###Check more
-### animals with 2 or more captures
+### Individuals with 2 or more captures
 
 table(summ$n_events) 
 
-### animals with 6 or more captures
+### Individuals with 6 or more captures
 summ[summ$n_events >= 6, ]              
 
 ### the animal with the most captures
@@ -275,6 +275,39 @@ ud_big <- unwrap(uds[[id]]$overall_ud)
 plot(ud_big)
 
 # Add its capture points
-points(xy_utm[ind_rows[[id]], , drop = FALSE])           
+points(xy_utm[ind_rows[[id]], , drop = FALSE])  
+
+##----------------------------
+# add the plot to each animal's entry in the list
+##----------------------------
 
 
+plot_col <- "plot_id_clean"    
+
+id_plot <- joined_df |>
+  st_drop_geometry() |>
+  mutate(id = as.character(PITnum), plot = .data[[plot_col]]) |>
+  distinct(id, plot)
+
+# Individuals recorded in more than one plot
+id_plot |> count(id) |> filter(n > 1)
+
+
+# lookup: ID -> plot
+plot_lookup <- setNames(id_plot$plot, id_plot$id)
+
+
+uds <- Map(function(u, id) {
+  u$plot <- unname(plot_lookup[id])
+  u
+}, uds, names(uds))
+
+# checks
+# Individuals per plot
+sapply(uds, `[[`, "plot") |> table(useNA = "ifany")
+# should be 0
+sum(is.na(sapply(uds, `[[`, "plot"))) 
+# quick look at one
+uds[[1]]$plot                                          
+# re-save with plots included
+saveRDS(uds, "all_summed_uds.rds")                     
